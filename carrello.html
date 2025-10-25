@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Il Mio Carrello</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-50 min-h-screen font-sans antialiased">
+
+    <div class="container mx-auto p-4 sm:p-8 max-w-6xl">
+        <header class="mb-8 border-b pb-4">
+            <h1 class="text-3xl font-bold text-gray-800">Il Mio Carrello</h1>
+            <p class="text-gray-500 mt-1">Controlla e modifica i tuoi articoli prima di procedere all'acquisto.</p>
+        </header>
+
+        {% if not carrello_items %}
+            <div class="p-8 bg-white rounded-xl shadow-lg text-center border-2 border-dashed border-gray-300">
+                <p class="text-gray-600 text-xl font-medium mb-4">Il tuo carrello è vuoto.</p>
+                <a href="{{ url_for('ecom.catalog') }}" 
+                   class="mt-4 inline-block px-6 py-3 bg-indigo-600 text-white font-semibold rounded-lg hover:bg-indigo-700 transition duration-150">
+                    Vai al Catalogo
+                </a>
+            </div>
+        {% else %}
+            <div class="flex flex-col lg:flex-row gap-8">
+
+                <div class="lg:w-8/12 space-y-4">
+                    {% for item in carrello_items %}
+                        <div class="flex flex-col sm:flex-row bg-white rounded-xl shadow-lg p-4 sm:p-6 border border-gray-100 items-center">
+                            <div class="w-20 h-20 flex-shrink-0 bg-gray-200 rounded-lg overflow-hidden mb-4 sm:mb-0 sm:mr-6">
+                                <img 
+                                    src="https://placehold.co/80x80/d1d5db/4b5563?text=Art" 
+                                    alt="Immagine di {{ item.nome_prodotto }}" 
+                                    class="w-full h-full object-cover" />
+                            </div>
+
+                            <div class="flex-grow w-full sm:w-auto">
+                                <h2 class="text-lg font-semibold text-gray-800">{{ item.nome_prodotto }}</h2>
+                                <p class="text-sm text-gray-500 mb-2">Categoria: {{ item.categoria }}</p>
+
+                                <div class="flex items-center justify-between sm:justify-start sm:space-x-8 mt-2">
+                                    <p class="text-md font-medium text-gray-900">
+                                        €{{ "%.2f"|format(item.prezzo_unitario) }}
+                                    </p>
+
+                                    <form action="{{ url_for('ecom.update_cart') }}" method="POST" class="flex items-center space-x-2" aria-label="Aggiorna quantità per {{ item.nome_prodotto }}">
+                                        <input type="hidden" name="item_id" value="{{ item.id }}" />
+                                        <label for="quantita_{{ item.id }}" class="sr-only">Quantità</label>
+                                        <input
+                                            type="number"
+                                            id="quantita_{{ item.id }}"
+                                            name="quantita"
+                                            value="{{ item.quantita }}"
+                                            min="1"
+                                            max="99"
+                                            onchange="this.form.submit()"
+                                            class="w-16 p-1 border border-gray-300 rounded-md text-center focus:ring-indigo-500 focus:border-indigo-500"
+                                            aria-live="polite"
+                                            aria-atomic="true"
+                                        />
+                                    </form>
+
+                                    <p class="text-md font-bold text-indigo-600 hidden sm:block" aria-label="Totale per {{ item.nome_prodotto }}">
+                                        Totale: €{{ "%.2f"|format(item.quantita * item.prezzo_unitario) }}
+                                    </p>
+                                </div>
+                            </div>
+
+                            <form action="{{ url_for('ecom.remove_from_cart') }}" method="POST" class="mt-4 sm:mt-0 sm:ml-6 flex-shrink-0" aria-label="Rimuovi {{ item.nome_prodotto }} dal carrello">
+                                <input type="hidden" name="item_id" value="{{ item.id }}" />
+                                <button
+                                    type="submit"
+                                    class="text-sm text-red-600 hover:text-red-800 font-medium transition duration-150 p-2 rounded-full hover:bg-red-50"
+                                    title="Rimuovi dal carrello"
+                                >
+                                    <svg
+                                        class="w-5 h-5"
+                                        fill="none"
+                                        stroke="currentColor"
+                                        viewBox="0 0 24 24"
+                                        xmlns="http://www.w3.org/2000/svg"
+                                        aria-hidden="true"
+                                    >
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                                    </svg>
+                                    <span class="sr-only">Rimuovi {{ item.nome_prodotto }}</span>
+                                </button>
+                            </form>
+                        </div>
+                    {% endfor %}
+                </div>
+
+                <aside class="lg:w-4/12">
+                    <div class="bg-white rounded-xl shadow-xl p-6 sticky top-4 border border-gray-200">
+                        <h3 class="text-xl font-bold text-gray-800 mb-4 border-b pb-2">Riepilogo Ordine</h3>
+
+                        <div class="flex justify-between text-gray-600 mb-2">
+                            <span>Subtotale ({{ carrello_items|length }} articoli):</span>
+                            <span class="font-medium">€{{ "%.2f"|format(carrello_totale) }}</span>
+                        </div>
+
+                        <div class="flex justify-between text-gray-600 border-b border-gray-200 pb-4 mb-4">
+                            <span>Spedizione:</span>
+                            <span class="font-medium text-green-600">Gratuita</span>
+                        </div>
+
+                        <div class="flex justify-between text-2xl font-extrabold text-gray-800 mb-6">
+                            <span>Totale stimato:</span>
+                            <span>€{{ "%.2f"|format(carrello_totale) }}</span>
+                        </div>
+
+                        <a
+                            href="{{ url_for('ecom.checkout') }}"
+                            class="w-full block text-center px-6 py-3 bg-green-600 text-white font-semibold rounded-lg shadow-md hover:bg-green-700 transition duration-300 transform hover:scale-[1.01]"
+                        >
+                            Procedi al Checkout
+                        </a>
+
+                        <p class="text-xs text-gray-500 mt-4 text-center">Le tasse saranno calcolate al checkout.</p>
+                    </div>
+                </aside>
+            </div>
+        {% endif %}
+    </div>
+</body>
+</html>

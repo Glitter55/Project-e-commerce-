@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dettagli Prodotto | {{ prodotto.nome }}</title>
+    <!-- Caricamento di Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Tipografia Inter per un look moderno */
+        body { font-family: 'Inter', sans-serif; }
+    </style>
+</head>
+<body class="bg-gray-50 text-gray-800 antialiased">
+
+    <!-- Navbar Semplice (Placeholder) -->
+    <header class="bg-white shadow-sm">
+        <div class="max-w-7xl mx-auto py-4 px-4 sm:px-6 lg:px-8 flex justify-between items-center">
+            <a href="#" class="text-xl font-bold text-indigo-600">E-Commerce</a>
+            <nav class="space-x-4">
+                <a href="#" class="text-sm font-medium hover:text-indigo-600">Catalogo</a>
+                <a href="#" class="text-sm font-medium hover:text-indigo-600">Carrello (0)</a>
+            </nav>
+        </div>
+    </header>
+
+   
+    <main class="max-w-7xl mx-auto py-12 px-4 sm:px-6 lg:px-8">
+        <div class="lg:grid lg:grid-cols-2 lg:gap-x-8 lg:items-start">
+            
+            
+            <div class="flex flex-col-reverse">
+               
+                <div class="aspect-w-1 aspect-h-1 overflow-hidden rounded-lg bg-gray-200">
+                    
+                    <img 
+                        src="https://placehold.co/800x600/4f46e5/ffffff?text={{ prodotto.nome | urlencode }}" 
+                        alt="Immagine di {{ prodotto.nome }}" 
+                        class="w-full h-full object-center object-cover"
+                        onerror="this.onerror=null; this.src='https://placehold.co/800x600/4f46e5/ffffff?text=Immagine+non+disponibile'"
+                    >
+                </div>
+                
+                <div class="hidden mt-6 w-full max-w-2xl mx-auto sm:block lg:max-w-none">
+                    <div class="grid grid-cols-4 gap-6">
+                        
+                        <div class="h-20 w-20 rounded-md overflow-hidden bg-gray-300"></div>
+                        <div class="h-20 w-20 rounded-md overflow-hidden bg-gray-300"></div>
+                        <div class="h-20 w-20 rounded-md overflow-hidden bg-gray-300"></div>
+                    </div>
+                </div>
+            </div>
+
+            
+            <div class="mt-10 px-4 sm:px-0 sm:mt-16 lg:mt-0">
+                
+                <p class="text-sm font-medium text-indigo-600">
+                    {{ prodotto.categoria | default("Categoria Generale") }}
+                </p>
+
+               
+                <h1 class="text-3xl font-extrabold tracking-tight text-gray-900 mt-2">
+                    {{ prodotto.nome | default("Nome Prodotto Placeholder") }}
+                </h1>
+
+                
+                <div class="mt-3">
+                    <p class="text-4xl text-gray-900 font-bold">
+                        € {{ "{:,.2f}".format(prodotto.prezzo | default(0.00)) }}
+                    </p>
+                </div>
+
+                
+                <div class="mt-6">
+                    <h3 class="sr-only">Descrizione</h3>
+                    <div class="space-y-6 text-base text-gray-700">
+                        <p>{{ prodotto.descrizione | default("Descrizione dettagliata del prodotto...") }}</p>
+                    </div>
+                </div>
+
+                
+                <form action="{{ url_for('ecom.add_to_cart', product_id=prodotto.id) }}" method="POST" class="mt-8">
+                    
+                    
+                    <div class="flex items-center space-x-4">
+                        <label for="quantita" class="text-lg font-medium text-gray-700">Quantità:</label>
+                        <input 
+                            type="number" 
+                            id="quantita" 
+                            name="quantita" 
+                            value="1" 
+                            min="1" 
+                            max="{{ prodotto.stock | default(10) }}"
+                            class="w-20 rounded-md border-gray-300 shadow-sm text-center focus:border-indigo-500 focus:ring-indigo-500"
+                        >
+                    </div>
+
+                    
+                    <div class="mt-4">
+                         {% if prodotto.stock > 0 %}
+                            <p class="text-green-600 font-semibold">Disponibile ({{ prodotto.stock }} in magazzino)</p>
+                         {% else %}
+                            <p class="text-red-600 font-semibold">Esaurito</p>
+                         {% endif %}
+                    </div>
+
+                    
+                    <button 
+                        type="submit"
+                        {% if prodotto.stock <= 0 %} disabled {% endif %}
+                        class="mt-6 w-full flex items-center justify-center px-8 py-3 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition duration-150 ease-in-out
+                        {% if prodotto.stock <= 0 %} opacity-50 cursor-not-allowed {% endif %}"
+                    >
+                        Aggiungi al Carrello
+                    </button>
+                </form>
+
+               
+                <section class="mt-12">
+                    <h3 class="text-2xl font-bold tracking-tight text-gray-900">Dettagli Tecnici</h3>
+                    <div class="mt-4 space-y-2 text-gray-600 text-sm">
+                        <p><strong>SKU:</strong> {{ prodotto.id | default('N/A') }}</p>
+                        <p><strong>Materiale:</strong> Cotone 100%</p>
+                        <p><strong>Data Creazione:</strong> {{ prodotto.data_creazione | default('N/A') }}</p>
+                    </div>
+                </section>
+                
+            </div>
+        </div>
+
+    </main>
+</body>
+</html>
