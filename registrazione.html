@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Registrazione</title>
+</head>
+<body>
+    <form action ="/registrazione" method = "post">
+     <div>
+        <label for="Nome">Nome: </label>
+        <input type="nome" id="nome" name="nome" placeholder="inserisci il tuo nome..." required>
+    </div>
+    <br>
+
+    <div>
+        <label for="Cognome">Cognome: </label>
+        <input type="cognome" id="cognome" name="cognome" placeholder="inserisci il tuo cognome..." required>
+    </div>
+    <br>
+
+    <div>
+        <label for="Email">Email: </label>
+        <input type = "email" id="email" name="email" placeholder="inserisci la tua email..." required>
+    </div>
+    <br>
+
+    <div>
+        <label for="Nickname">Nickname: </label>
+        <input type = "nickname" id="nickname" name="nickname" placeholder="inserisci il tuo nickname..." required>
+    </div>
+    <br>
+
+    <div>
+        <label for="Eta">Età: </label>
+        <input type = "eta" id="eta" name="eta" placeholder="inserisci la tua età..." required>
+    </div>
+    <br>
+
+    <div>
+        <label for="Genere">Genere: </label>
+        <input type = "genere" id="genere" name="genere" placeholder="inserisci il tuo genere..." required>
+    </div>
+    <br>
+
+    <div>
+        <label for="Data_di_nascita">Data di nascita: </label>
+        <input type = "data_di_nascita" id="data_di_nascita" name="data_di_nascita" placeholder="inserisci la tua data di nascita..." required>
+    </div>
+    <br>
+
+      <div>
+        <label for="Numero_di_cellulare">Numero di cellulare: </label>
+        <input type = "numero_di_cellulare" id="numero_di_cellulare" name="numero_di_cellulare" placeholder="inserisci il tuo numero di cellulare..." required>
+    </div>
+    <br>
+
+    <div>
+        <label for="Password">Password: </label>
+        <input type="password" id="password" name="password" placeholder="inserisci una password..." required>
+    </div>
+    <br>
+
+    <div>
+        <label for="Conferma Password">Conferma Password: </label>
+        <input type="password" id="conferma password" name="conferma password" placeholder="conferma password" required>
+    </div>
+
+    <button type="submit" class="btn-submit">Registrati</button>
+
+    <p>Ti sei già registrato? Allora accedi <a href="{{ url_for('login') }}">Accedi ora</a></p>
+    </form>
+</body>
+</html>

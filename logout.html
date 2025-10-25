@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Logout</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-50 flex items-center justify-center min-h-screen font-sans">
+    <form action="/logout" method="post" class="bg-white p-8 rounded-lg shadow-lg text-center">
+        <h1 class="text-2xl font-bold mb-4 text-gray-800">Sei sicuro di voler uscire?</h1>
+        <button type="submit" 
+                class="px-6 py-2 bg-red-600 text-white rounded hover:bg-red-700 transition">
+            Esci (Logout)
+        </button>
+    </form>
+</body>
+</html>

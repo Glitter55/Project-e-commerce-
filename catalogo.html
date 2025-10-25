@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Catalogo Prodotti</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+    </style>
+</head>
+<body class="bg-gray-100 text-gray-800 antialiased">
+
+    <header class="bg-white shadow-md">
+        <div class="max-w-7xl mx-auto py-4 px-4 sm:px-6 lg:px-8 flex justify-between items-center">
+            <a href="{{ url_for('home') }}" class="text-2xl font-bold text-indigo-600">E-Commerce</a>
+            <nav class="space-x-6 flex items-center">
+                <a href="#" class="text-sm font-medium hover:text-indigo-600">Catalogo</a>
+                <a href="#" class="text-sm font-medium hover:text-indigo-600">Carrello (0)</a>
+                <a href="{{ url_for('admin.add_product_form') }}" class="text-sm font-medium text-gray-500 hover:text-indigo-600">
+                    Aggiungi Prodotto
+                </a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto py-12 px-4 sm:px-6 lg:px-8">
+        <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-8">
+            <h1 class="text-4xl font-extrabold tracking-tight text-gray-900">Il Nostro Catalogo</h1>
+
+            <div class="mt-4 md:mt-0 flex space-x-4 w-full md:w-auto">
+                <form action="{{ url_for('ecom.search_products') }}" method="GET" class="flex-grow">
+                    <input
+                        type="search"
+                        name="query"
+                        placeholder="Cerca per nome..."
+                        class="w-full md:w-64 px-4 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500"
+                    />
+                </form>
+
+                <select
+                    name="category"
+                    onchange="window.location.href = this.value"
+                    class="px-4 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500"
+                >
+                    <option value="{{ url_for('ecom.catalog') }}">Tutte le Categorie</option>
+                    <option value="{{ url_for('ecom.catalog', category_id=1) }}">Abbigliamento</option>
+                    <option value="{{ url_for('ecom.catalog', category_id=2) }}">Elettronica</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="mt-6 grid grid-cols-1 gap-y-10 gap-x-6 sm:grid-cols-2 lg:grid-cols-3 xl:gap-x-8">
+
+            {% if prodotti %}
+                {% for prodotto in prodotti %}
+                    <div
+                        class="group relative bg-white border border-gray-200 rounded-lg shadow-lg p-5 flex flex-col overflow-hidden transition transform hover:shadow-xl hover:-translate-y-1"
+                    >
+                        <div
+                            class="aspect-[4/3] bg-gray-200 rounded-lg overflow-hidden flex-shrink-0"
+                        >
+                            <img
+                                src="https://placehold.co/600x450/374151/ffffff?text={{ prodotto.nome | urlencode }}"
+                                alt="Immagine di {{ prodotto.nome }}"
+                                class="w-full h-full object-cover object-center group-hover:opacity-75 transition duration-300"
+                                onerror="this.onerror=null; this.src='https://placehold.co/600x450/374151/ffffff?text=No+Image'"
+                            />
+                        </div>
+
+                        <h3 class="relative text-lg font-medium text-gray-900 flex-grow mt-4">
+                            <a
+                                href="{{ url_for('ecom.view_product', product_id=prodotto.id) }}"
+                                class="hover:text-indigo-600 transition duration-150"
+                            >
+                                <span aria-hidden="true" class="absolute inset-0"></span>
+                                {{ prodotto.nome }}
+                            </a>
+                        </h3>
+                        <p class="mt-1 text-sm text-gray-500">
+                            {{ prodotto.descrizione[:50] if prodotto.descrizione else "Nessuna descrizione breve." }}...
+                        </p>
+
+                        <div class="mt-4 flex justify-between items-center">
+                            <p class="text-xl font-bold text-gray-900">
+                                € {{ "{:,.2f}".format(prodotto.prezzo | default(0.00)) }}
+                            </p>
+
+                            <form action="{{ url_for('ecom.add_to_cart', product_id=prodotto.id) }}" method="POST">
+                                <button
+                                    type="submit"
+                                    class="text-indigo-600 hover:text-indigo-800 text-sm font-semibold transition duration-150"
+                                    {% if prodotto.stock <= 0 %} disabled title="Prodotto esaurito" {% endif %}
+                                >
+                                    {% if prodotto.stock > 0 %}
+                                        Aggiungi
+                                    {% else %}
+                                        Esaurito
+                                    {% endif %}
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                {% endfor %}
+            {% else %}
+                <div
+                    class="col-span-full text-center py-10 bg-white rounded-lg shadow-md"
+                >
+                    <p class="text-xl text-gray-500">Nessun prodotto trovato. Inizia ad aggiungerne alcuni!</p>
+                </div>
+            {% endif %}
+
+        </div>
+    </main>
+</body>
+</html>
